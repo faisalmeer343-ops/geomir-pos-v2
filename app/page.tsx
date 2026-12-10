@@ -729,7 +729,7 @@ function Purchases({ products, setProducts, suppliers, purchases, setPurchases, 
           <table className="w-full text-xs">
             <thead><tr className="bg-green-50 text-[#0a6e4f] text-[10px] uppercase font-black"><th className="p-1 text-left">#</th><th className="p-1 text-left">Product</th><th className="p-1">Qty</th><th className="p-1">Cost</th><th className="p-1">Total</th><th></th></tr></thead>
             <tbody>
-              {items.map((it, i) => (
+              {items.map((it: any, i: number) => (
                 <tr key={i} className="border-b"><td className="p-1">{i + 1}</td><td className="p-1">{it.name}</td><td className="p-1 text-center">{it.qty}</td><td className="p-1 text-center">{fmt(it.cost)}</td><td className="p-1 text-center">{fmt(it.qty * it.cost)}</td><td className="p-1"><button onClick={() => setItems(items.filter((_, idx) => idx !== i))} className="bg-red-700 text-white px-1.5 rounded text-[10px]">✖</button></td></tr>
               ))}
               {items.length === 0 && <tr><td colSpan={6} className="text-center text-gray-400 p-2">No items</td></tr>}
@@ -880,7 +880,7 @@ function Returns({ sales, products, setProducts, returns, setReturns, showToast 
     const s = sales.find((x: Sale) => x.receiptNo === receipt.trim());
     if (!s) return showToast("Receipt not found", "err");
     setSale(s);
-    
+    setItems(s.items.map((it: any) => ({ ...it, returnQty: 0, soldQty: it.qty })));
   };
 
   const total = items.reduce((s, i) => s + i.price * i.returnQty, 0);
@@ -913,7 +913,7 @@ function Returns({ sales, products, setProducts, returns, setReturns, showToast 
             <table className="w-full text-xs mb-2">
               <thead><tr className="bg-green-50 text-[#0a6e4f] text-[10px] uppercase font-black"><th className="p-1 text-left">Product</th><th className="p-1">Sold</th><th className="p-1">Return</th><th className="p-1">Price</th></tr></thead>
               <tbody>
-                {items.map((it, i) => (
+                {items.map((it: any, i: number) => (
                   <tr key={i} className="border-b">
                     <td className="p-1">{it.name}</td><td className="p-1 text-center">{it.soldQty}</td>
                     <td className="p-1 text-center"><input type="number" min={0} max={it.soldQty} value={it.returnQty || ""} onChange={(e) => { const v = Math.max(0, Math.min(it.soldQty, Number(e.target.value) || 0)); setItems(items.map((x, idx) => idx === i ? { ...x, returnQty: v } : x)); }} className="w-12 px-1 border rounded text-xs" /></td>
